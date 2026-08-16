@@ -2,6 +2,9 @@
 
 > A small, local-first developer tool that lets a TypeScript app start on SQLite and graduate to PostgreSQL without changing its application contract.
 
+[![CI](https://github.com/SebasChicaiza/local-to-postgres-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/SebasChicaiza/local-to-postgres-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Local-to-Postgres Kit is a deliberately small compatibility project. It combines a usable task workflow with the engineering problems that make local-first developer tools interesting:
 
 - the same behavior behind SQLite and PostgreSQL adapters;
@@ -82,7 +85,7 @@ Requirements:
 - PostgreSQL only for the optional adapter milestone.
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/SebasChicaiza/local-to-postgres-kit.git
 cd local-to-postgres-kit
 npm install
 npm test
