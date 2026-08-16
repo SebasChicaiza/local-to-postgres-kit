@@ -27,4 +27,4 @@ The planned promotion path is:
 5. run the same contract checks against the target;
 6. emit a machine-readable summary.
 
-The command should fail closed when a target is missing or the operation is ambiguous. It should never silently overwrite a production database.
+The first promotion command fails closed when a target is missing or non-empty. It preserves task identifiers and state, then emits a machine-readable summary. It never silently overwrites a production database.

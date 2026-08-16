@@ -1,4 +1,4 @@
-import { cleanTitle, type Task, type TaskStore, type TaskStatus } from "./domain.ts";
+import { cleanTitle, type ImportableTaskStore, type Task, type TaskStatus } from "./domain.ts";
 
 type QueryResult = { rows: Array<Record<string, unknown>>; rowCount?: number };
 type PoolLike = { query(sql: string, values?: unknown[]): Promise<QueryResult>; end(): Promise<void> };
@@ -12,7 +12,7 @@ function toTask(row: Record<string, unknown>): Task {
   };
 }
 
-export class PostgresTaskStore implements TaskStore {
+export class PostgresTaskStore implements ImportableTaskStore {
   private readonly pool: PoolLike;
 
   constructor(pool: PoolLike) {
@@ -54,6 +54,14 @@ export class PostgresTaskStore implements TaskStore {
       [id]
     );
     return result.rowCount === 1;
+  }
+
+  async upsert(task: Task): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO tasks (id, title, status, created_at) VALUES ($1, $2, $3, $4)
+       ON CONFLICT(id) DO UPDATE SET title = EXCLUDED.title, status = EXCLUDED.status, created_at = EXCLUDED.created_at`,
+      [task.id, cleanTitle(task.title), task.status, task.createdAt]
+    );
   }
 
   async close(): Promise<void> {

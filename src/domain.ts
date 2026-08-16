@@ -13,6 +13,10 @@ export interface TaskStore {
   complete(id: number): Promise<boolean>;
 }
 
+export interface ImportableTaskStore extends TaskStore {
+  upsert(task: Task): Promise<void>;
+}
+
 export function cleanTitle(title: string): string {
   const value = title.trim();
   if (value.length < 3) throw new Error("Task title must contain at least 3 characters");

@@ -10,7 +10,9 @@
     "create": "node --experimental-strip-types src/cli.ts create",
     "complete": "node --experimental-strip-types src/cli.ts complete",
     "postgres:check": "node --experimental-strip-types src/cli.ts postgres-check",
-    "frontend:dev": "npm --prefix frontend run dev"
+    "promote": "node --experimental-strip-types src/cli.ts promote",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:e2e": "npm --prefix frontend run e2e"
   },
   "engines": {
     "node": ">=22.5"

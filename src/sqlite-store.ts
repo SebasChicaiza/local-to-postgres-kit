@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { cleanTitle, type Task, type TaskStore, type TaskStatus } from "./domain.ts";
+import { cleanTitle, type ImportableTaskStore, type Task, type TaskStatus } from "./domain.ts";
 
 type TaskRow = {
   id: number | bigint;
@@ -17,7 +17,7 @@ function toTask(row: TaskRow): Task {
   };
 }
 
-export class SqliteTaskStore implements TaskStore {
+export class SqliteTaskStore implements ImportableTaskStore {
   private readonly db: DatabaseSync;
 
   constructor(db: DatabaseSync) {
@@ -55,6 +55,13 @@ export class SqliteTaskStore implements TaskStore {
       "UPDATE tasks SET status = 'done' WHERE id = ? AND status <> 'done'"
     ).run(id);
     return Number(result.changes) > 0;
+  }
+
+  async upsert(task: Task): Promise<void> {
+    this.db.prepare(
+      `INSERT INTO tasks (id, title, status, created_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, status = excluded.status, created_at = excluded.created_at`
+    ).run(task.id, cleanTitle(task.title), task.status, task.createdAt);
   }
 
   close(): void {

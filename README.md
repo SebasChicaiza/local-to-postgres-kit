@@ -28,14 +28,15 @@ The public-foundation milestone is complete:
 - ✅ JSON-producing CLI;
 - ✅ Next.js App Router interface and API route;
 - ✅ frontend API test, typecheck, and production build;
+- ✅ real PostgreSQL contract run against an isolated database;
+- ✅ Playwright browser flow and automated axe accessibility scan;
 - ✅ GitHub Actions workflow for core and frontend checks.
 
 The next milestones are intentionally visible in the repository rather than hidden behind a large promise:
 
-1. run the contract suite against a real PostgreSQL instance;
-2. add a safe local-to-Postgres promotion command;
-3. add Playwright and accessibility checks;
-4. deploy a small public demo and collect real feedback.
+1. add a safe local-to-Postgres promotion command;
+2. deploy a small public demo and collect real feedback;
+3. use that feedback to decide the next smallest useful feature.
 
 ## Architecture
 
@@ -104,6 +105,8 @@ npm --prefix frontend install
 npm --prefix frontend run typecheck
 npm --prefix frontend test
 npm --prefix frontend run build
+npm --prefix frontend exec playwright install chromium
+npm --prefix frontend run e2e
 npm run frontend:dev
 ```
 
@@ -111,15 +114,23 @@ Open `http://localhost:3000` after starting the dev server.
 
 ## PostgreSQL milestone
 
-The PostgreSQL adapter is kept behind a lazy `pg` import so the SQLite path stays lightweight. Once a local PostgreSQL instance is available:
+The PostgreSQL adapter is kept behind a lazy `pg` import so the SQLite path stays lightweight. With a PostgreSQL instance available:
 
 ```bash
 DATABASE_URL=postgres://localhost/local_to_postgres npm run postgres:check
 ```
 
-The check creates its own temporary contract data and reports whether the PostgreSQL adapter satisfies the same behavior specification as the local adapter.
+The check creates its contract table and reports whether the PostgreSQL adapter satisfies the same behavior specification as the local adapter. CI runs this check against a disposable PostgreSQL service.
 
-The command for the real cross-database contract run will be added with the promotion milestone. Until then, the README does not pretend that a live PostgreSQL run has already been verified.
+Promote a local database only into an empty PostgreSQL target:
+
+```bash
+SQLITE_PATH=local-to-postgres.sqlite \
+DATABASE_URL=postgres://localhost/local_to_postgres \
+npm run promote
+```
+
+Promotion preserves task identifiers and state. It refuses to continue when the target already contains rows, making an accidental overwrite an explicit decision instead of a silent side effect.
 
 ## Quality gates
 
@@ -131,8 +142,10 @@ The repository treats tests as product behavior, not ceremony:
 | API contract | HTTP status and response behavior | `npm --prefix frontend test` |
 | Type boundary | Invalid shapes and unsafe drift | `npm --prefix frontend run typecheck` |
 | Production build | Next.js integration | `npm --prefix frontend run build` |
-| Cross-database behavior | SQLite/PostgreSQL parity | Next milestone |
-| Browser behavior | Real user flow and accessibility | Next milestone |
+| Cross-database behavior | SQLite/PostgreSQL parity | `npm run postgres:check` |
+| Promotion safety | Empty-target guard and stable IDs | `npm test` |
+| Browser behavior | Real user flow | `npm --prefix frontend run e2e` |
+| Accessibility | Automated axe scan on the home page | `npm --prefix frontend run e2e` |
 
 CI runs the completed gates on every push and pull request. A future failure should add a regression test at the cheapest layer that can catch it.
 
